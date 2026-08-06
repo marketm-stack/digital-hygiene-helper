@@ -91,7 +91,7 @@ fun SuggestionsScreen() {
             Snackbar(
                 action = {
                     TextButton(onClick = { actionStatus = "" }) {
-                        Text("Zavřít", color = MaterialTheme.colorScheme.inversePrimary)
+                        Text(stringResource(id = R.string.btn_close), color = MaterialTheme.colorScheme.inversePrimary)
                     }
                 }
             ) {

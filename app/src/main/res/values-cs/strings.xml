@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Digital Hygiene Helper</string>
+    <string name="app_name">Digitální hygiena - Pomocník</string>
     <string name="accessibility_service_label">Digitální hygiena - Blokátor aplikací</string>
     <string name="notification_listener_label">Digitální hygiena - Počítadlo notifikací</string>
 
@@ -22,6 +22,11 @@
     <string name="dashboard_weekly_chart_desc">Denní čas u obrazovky za posledních 7 dní.</string>
     <string name="minutes_suffix">%1$d min</string>
     <string name="unlocks_suffix">%1$dx</string>
+
+    <!-- Top Used App Card -->
+    <string name="dashboard_top_app_title">Nejpoužívanější aplikace (posledních 7 dní)</string>
+    <string name="dashboard_top_app_desc">Celkový čas strávený tento týden: %1$s</string>
+    <string name="dashboard_top_app_set_limit">Nastavit limit</string>
 
     <!-- Pravidla -->
     <string name="rules_title">Blokovací pravidla</string>
@@ -56,6 +61,8 @@
     <string name="rules_card_lock_email">Ochrana: Zámek na Email</string>
     <string name="rules_card_lock_time">Ochrana: Časový zámek (od %1$d:00 do %2$d:00)</string>
     <string name="rules_time_lock_error">Toto pravidlo je časově uzamčeno. Upravit jej lze pouze mezi %1$d:00 a %2$d:00!</string>
+    <string name="rules_progress_consumed">využito %1$d min / %2$d min dnes</string>
+    <string name="rules_delete_rule_desc">Smazat pravidlo</string>
 
     <!-- Doporučení -->
     <string name="suggestions_title">Návrhy blokací</string>
@@ -70,6 +77,9 @@
     <string name="suggestion_2_desc">Youtube byl dnes spuštěn na více než 40 minut. Nastavte si denní limit 30 minut.</string>
     <string name="suggestion_3_title">Digitální detox během práce</string>
     <string name="suggestion_3_desc">Během pracovní doby trávíte hodně času na síti X. Zablokujte ji přes den.</string>
+
+    <!-- Obecné -->
+    <string name="btn_close">Zavřít</string>
 
     <!-- Lock Screen překryv -->
     <string name="lock_blocked_title">Aplikace je zablokována</string>

@@ -23,6 +23,11 @@
     <string name="minutes_suffix">%1$d min</string>
     <string name="unlocks_suffix">%1$dx</string>
 
+    <!-- Top Used App Card -->
+    <string name="dashboard_top_app_title">Most Used App (Last 7 Days)</string>
+    <string name="dashboard_top_app_desc">Total time spent this week: %1$s</string>
+    <string name="dashboard_top_app_set_limit">Set Limit</string>
+
     <!-- Rules Screen -->
     <string name="rules_title">Blocking Rules</string>
     <string name="rules_empty">You have no active rules configured yet.</string>
@@ -56,6 +61,8 @@
     <string name="rules_card_lock_email">Protection: Email Locked</string>
     <string name="rules_card_lock_time">Protection: Time Locked (%1$d:00 to %2$d:00)</string>
     <string name="rules_time_lock_error">This rule is Time Locked. It can only be modified between %1$d:00 and %2$d:00!</string>
+    <string name="rules_progress_consumed">%1$d min / %2$d min used today</string>
+    <string name="rules_delete_rule_desc">Delete rule</string>
 
     <!-- Suggestions -->
     <string name="suggestions_title">Suggested Blocks</string>
@@ -70,6 +77,9 @@
     <string name="suggestion_2_desc">YouTube was opened for more than 40 minutes today. Set a daily limit of 30 minutes.</string>
     <string name="suggestion_3_title">Digital detox during work</string>
     <string name="suggestion_3_desc">You spend a lot of time on X (Twitter) during working hours. Block it during the day.</string>
+
+    <!-- General -->
+    <string name="btn_close">Close</string>
 
     <!-- Lock Screen Overlay -->
     <string name="lock_blocked_title">Application is Blocked</string>
