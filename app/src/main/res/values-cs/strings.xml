@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">Digital Hygiene Helper</string>
+    <string name="accessibility_service_label">Digitální hygiena - Blokátor aplikací</string>
+    <string name="notification_listener_label">Digitální hygiena - Počítadlo notifikací</string>
+
+    <!-- Navigace -->
+    <string name="nav_dashboard">Přehled</string>
+    <string name="nav_rules">Pravidla</string>
+    <string name="nav_suggestions">Doporučení</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dnešní přehled</string>
+    <string name="dashboard_screen_time">Čas u obrazovky</string>
+    <string name="dashboard_screen_time_desc">Celkový čas strávený aktivním používáním aplikací dnes.</string>
+    <string name="dashboard_notifications">Obdržené notifikace</string>
+    <string name="dashboard_notifications_desc">Celkový počet upozornění. Chraňte svou pozornost!</string>
+    <string name="dashboard_unlocks">Počet odemknutí</string>
+    <string name="dashboard_unlocks_desc">Kolikrát jste dnes odemkli svůj telefon.</string>
+    <string name="dashboard_trend_up">+%1$d%% oproti min. týdnu</string>
+    <string name="dashboard_trend_down">-%1$d%% oproti min. týdnu</string>
+    <string name="dashboard_weekly_chart_title">Týdenní historie užívání</string>
+    <string name="dashboard_weekly_chart_desc">Denní čas u obrazovky za posledních 7 dní.</string>
+    <string name="minutes_suffix">%1$d min</string>
+    <string name="unlocks_suffix">%1$dx</string>
+
+    <!-- Pravidla -->
+    <string name="rules_title">Blokovací pravidla</string>
+    <string name="rules_empty">Zatím nemáte nastavená žádná aktivní pravidla.</string>
+    <string name="rules_add_rule">Nové pravidlo</string>
+    <string name="rules_app_label">Název skupiny nebo aplikace</string>
+    <string name="rules_package_name">Názvy balíčků (oddělené čárkou)</string>
+    <string name="rules_type_label">Typ pravidla:</string>
+    <string name="rules_type_limit">Limit aplikace</string>
+    <string name="rules_type_time">Časový zámek</string>
+    <string name="rules_limit_minutes">Limit (minut)</string>
+    <string name="rules_time_from">Od (Hodina)</string>
+    <string name="rules_time_to">Do (Hodina)</string>
+    <string name="rules_mechanism_label">Způsob zámku (ochrana):</string>
+    <string name="rules_mech_none">Žádný</string>
+    <string name="rules_mech_time">Časový zámek</string>
+    <string name="rules_mech_pin">PIN</string>
+    <string name="rules_mech_email">Email</string>
+    <string name="rules_pin_hint">4místný bezpečnostní PIN</string>
+    <string name="rules_email_hint">Schvalovací emailová adresa</string>
+    <string name="rules_time_lock_start">Povolená editace od (Hodina)</string>
+    <string name="rules_time_lock_end">Povolená editace do (Hodina)</string>
+    <string name="rules_button_create">Vytvořit</string>
+    <string name="rules_button_cancel">Zrušit</string>
+    <string name="rules_card_limit">Limit aplikace: %1$d minut</string>
+    <string name="rules_card_time">Časové rozmezí: %1$02d:%2$02d až %3$02d:%4$02d</string>
+    <string name="rules_card_lock_none">Ochrana: Bez zámku</string>
+    <string name="rules_card_lock_pin">Ochrana: Zámek na PIN</string>
+    <string name="rules_card_lock_email">Ochrana: Zámek na Email</string>
+    <string name="rules_card_lock_time">Ochrana: Časový zámek (od %1$d:00 do %2$d:00)</string>
+    <string name="rules_time_lock_error">Toto pravidlo je časově uzamčeno. Upravit jej lze pouze mezi %1$d:00 a %2$d:00!</string>
+
+    <!-- Doporučení -->
+    <string name="suggestions_title">Návrhy blokací</string>
+    <string name="suggestions_desc">Náš chytrý asistent analyzoval aktivitu na telefonu a navrhuje následující opatření pro lepší digitální hygienu bez vyrušování.</string>
+    <string name="suggestions_hide">Skrýt</string>
+    <string name="suggestions_accept">Přijmout návrh</string>
+    <string name="suggestions_success">Pravidlo pro %1$s bylo úspěšně aktivováno!</string>
+    <string name="suggestions_dismissed">Návrh byl skryt.</string>
+    <string name="suggestion_1_title">Omezit hlučný Instagram</string>
+    <string name="suggestion_1_desc">Dnes vám zaslal více než 15 notifikací. Doporučujeme aktivovat časový nebo tichý režim.</string>
+    <string name="suggestion_2_title">Zkrotit nekonečný Youtube feed</string>
+    <string name="suggestion_2_desc">Youtube byl dnes spuštěn na více než 40 minut. Nastavte si denní limit 30 minut.</string>
+    <string name="suggestion_3_title">Digitální detox během práce</string>
+    <string name="suggestion_3_desc">Během pracovní doby trávíte hodně času na síti X. Zablokujte ji přes den.</string>
+
+    <!-- Lock Screen překryv -->
+    <string name="lock_blocked_title">Aplikace je zablokována</string>
+    <string name="lock_blocked_desc">Dosáhli jste nastaveného limitu pro: %1$s.</string>
+    <string name="lock_pin_prompt">Zadejte PIN kód pro dočasné odemčení:</string>
+    <string name="lock_email_prompt">Zadejte schvalovací emailovou adresu pro odemčení:</string>
+    <string name="lock_time_lock_prompt">Toto pravidlo je časově uzamčeno a nelze jej nyní odemknout.</string>
+    <string name="lock_time_lock_active_hours">Odemknutí je povoleno pouze od %1$d:00 do %2$d:00.</string>
+    <string name="lock_btn_unlock">Odemknout</string>
+    <string name="lock_btn_home">Odejít domů</string>
+    <string name="lock_error_pin">Neplatný PIN kód!</string>
+    <string name="lock_error_email">Zadaný email se neshoduje!</string>
+    <string name="lock_error_time_lock_failed">Odemknutí je mimo povolené hodiny!</string>
+    <string name="lock_no_unlock_method">Tato aplikace nemá nastavenou možnost nouzového odemčení.</string>
+</resources>

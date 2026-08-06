@@ -1,0 +1,507 @@
+package cz.digitalhygiene.helper.ui.screen
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cz.digitalhygiene.helper.DigitalHygieneApplication
+import cz.digitalhygiene.helper.R
+import cz.digitalhygiene.helper.data.model.BlockRule
+import kotlinx.coroutines.launch
+import java.util.Calendar
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BlockRulesScreen() {
+    val context = LocalContext.current
+    val app = context.applicationContext as? DigitalHygieneApplication
+    val blockRuleDao = app?.database?.blockRuleDao()
+    val scope = rememberCoroutineScope()
+
+    var rulesList by remember { mutableStateOf(emptyList<BlockRule>()) }
+
+    // Dialog state for adding a rule
+    var showAddDialog by remember { mutableStateOf(false) }
+    var packageName by remember { mutableStateOf("") }
+    var appLabel by remember { mutableStateOf("") }
+    var ruleType by remember { mutableStateOf("limit") } // "limit" or "time"
+    var lockMechanism by remember { mutableStateOf("none") } // "none", "time", "pin", "email"
+
+    var limitMinutes by remember { mutableStateOf("30") }
+    var startHour by remember { mutableStateOf("23") }
+    var startMinute by remember { mutableStateOf("0") }
+    var endHour by remember { mutableStateOf("7") }
+    var endMinute by remember { mutableStateOf("0") }
+
+    // Lock details
+    var pinCode by remember { mutableStateOf("") }
+    var emailAddress by remember { mutableStateOf("") }
+    var lockStartHour by remember { mutableStateOf("12") }
+    var lockEndHour by remember { mutableStateOf("14") }
+
+    // Challenges state (for editing/deleting protected rules)
+    var activeChallengeRule by remember { mutableStateOf<BlockRule?>(null) }
+    var challengeAction by remember { mutableStateOf("") } // "toggle" or "delete"
+    var challengeTargetToggleValue by remember { mutableStateOf(false) }
+
+    var showChallengeDialog by remember { mutableStateOf(false) }
+    var challengeInput by remember { mutableStateOf("") }
+    var challengeError by remember { mutableStateOf("") }
+
+    // Read rules
+    LaunchedEffect(key1 = showAddDialog) {
+        if (blockRuleDao != null) {
+            rulesList = blockRuleDao.getAllRules()
+        }
+        // Prefill default rules if completely empty
+        if (rulesList.isEmpty() && blockRuleDao != null) {
+            val defaultRule1 = BlockRule(
+                packageName = "com.facebook.katana,com.instagram.android,com.reddit.frontpage",
+                appLabel = "Social Media Group",
+                ruleType = "limit",
+                limitMinutes = 30,
+                lockMechanism = "pin",
+                pinCode = "1234"
+            )
+            val defaultRule2 = BlockRule(
+                packageName = "com.netflix.mediaclient,com.google.android.youtube",
+                appLabel = "Entertainment Group",
+                ruleType = "time",
+                startHour = 23,
+                startMinute = 0,
+                endHour = 7,
+                endMinute = 0,
+                lockMechanism = "time",
+                lockStartHour = 12,
+                lockEndHour = 14
+            )
+            scope.launch {
+                blockRuleDao.insertRule(defaultRule1)
+                blockRuleDao.insertRule(defaultRule2)
+                rulesList = blockRuleDao.getAllRules()
+            }
+        }
+    }
+
+    // Checking Time Lock window helper
+    fun checkTimeLockRestricted(rule: BlockRule): Boolean {
+        if (rule.lockMechanism == "time") {
+            val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            if (currentHour !in rule.lockStartHour until rule.lockEndHour) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.rules_time_lock_error, rule.lockStartHour, rule.lockEndHour),
+                    Toast.LENGTH_LONG
+                ).show()
+                return true
+            }
+        }
+        return false
+    }
+
+    // Handles the requested modification or triggers security challenge dialogs
+    fun attemptModifyRule(rule: BlockRule, action: String, targetToggleValue: Boolean = false) {
+        if (checkTimeLockRestricted(rule)) {
+            return
+        }
+
+        if (rule.lockMechanism == "pin" || rule.lockMechanism == "email") {
+            activeChallengeRule = rule
+            challengeAction = action
+            challengeTargetToggleValue = targetToggleValue
+            challengeInput = ""
+            challengeError = ""
+            showChallengeDialog = true
+        } else {
+            // No lock protection - proceed immediately
+            scope.launch {
+                if (action == "toggle") {
+                    blockRuleDao?.updateRule(rule.copy(isEnabled = targetToggleValue))
+                } else if (action == "delete") {
+                    blockRuleDao?.deleteRule(rule)
+                }
+                rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+            }
+        }
+    }
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Text("+", fontSize = 24.sp)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.rules_title),
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            if (rulesList.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.rules_empty),
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                    )
+                }
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(rulesList) { rule ->
+                        RuleCard(
+                            rule = rule,
+                            onToggleEnabled = { enabled ->
+                                attemptModifyRule(rule, "toggle", enabled)
+                            },
+                            onDelete = {
+                                attemptModifyRule(rule, "delete")
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Add Rule Dialog
+        if (showAddDialog) {
+            AlertDialog(
+                onDismissRequest = { showAddDialog = false },
+                title = { Text(stringResource(id = R.string.rules_add_rule)) },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = appLabel,
+                            onValueChange = { appLabel = it },
+                            label = { Text(stringResource(id = R.string.rules_app_label)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = packageName,
+                            onValueChange = { packageName = it },
+                            label = { Text(stringResource(id = R.string.rules_package_name)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Text(stringResource(id = R.string.rules_type_label), fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { ruleType = "limit" },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (ruleType == "limit") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            ) {
+                                Text(stringResource(id = R.string.rules_type_limit))
+                            }
+                            Button(
+                                onClick = { ruleType = "time" },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (ruleType == "time") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            ) {
+                                Text(stringResource(id = R.string.rules_type_time))
+                            }
+                        }
+
+                        if (ruleType == "limit") {
+                            OutlinedTextField(
+                                value = limitMinutes,
+                                onValueChange = { limitMinutes = it },
+                                label = { Text(stringResource(id = R.string.rules_limit_minutes)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = startHour,
+                                    onValueChange = { startHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_from)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = endHour,
+                                    onValueChange = { endHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_to)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        Text(stringResource(id = R.string.rules_mechanism_label), fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            val mechanisms = listOf("none", "time", "pin", "email")
+                            mechanisms.forEach { mech ->
+                                val labelId = when (mech) {
+                                    "none" -> R.string.rules_mech_none
+                                    "time" -> R.string.rules_mech_time
+                                    "pin" -> R.string.rules_mech_pin
+                                    else -> R.string.rules_mech_email
+                                }
+                                Button(
+                                    onClick = { lockMechanism = mech },
+                                    contentPadding = PaddingValues(horizontal = 8.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (lockMechanism == mech) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(stringResource(id = labelId), fontSize = 11.sp)
+                                }
+                            }
+                        }
+
+                        if (lockMechanism == "pin") {
+                            OutlinedTextField(
+                                value = pinCode,
+                                onValueChange = { pinCode = it },
+                                label = { Text(stringResource(id = R.string.rules_pin_hint)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else if (lockMechanism == "email") {
+                            OutlinedTextField(
+                                value = emailAddress,
+                                onValueChange = { emailAddress = it },
+                                label = { Text(stringResource(id = R.string.rules_email_hint)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else if (lockMechanism == "time") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = lockStartHour,
+                                    onValueChange = { lockStartHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_lock_start)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = lockEndHour,
+                                    onValueChange = { lockEndHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_lock_end)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val newRule = BlockRule(
+                                    packageName = packageName.trim().ifEmpty { "com.example.app" },
+                                    appLabel = appLabel.trim().ifEmpty { "My App Group" },
+                                    ruleType = ruleType,
+                                    startHour = startHour.toIntOrNull() ?: 23,
+                                    startMinute = startMinute.toIntOrNull() ?: 0,
+                                    endHour = endHour.toIntOrNull() ?: 7,
+                                    endMinute = endMinute.toIntOrNull() ?: 0,
+                                    limitMinutes = limitMinutes.toIntOrNull() ?: 30,
+                                    lockMechanism = lockMechanism,
+                                    pinCode = pinCode,
+                                    emailAddress = emailAddress,
+                                    lockStartHour = lockStartHour.toIntOrNull() ?: 12,
+                                    lockEndHour = lockEndHour.toIntOrNull() ?: 14
+                                )
+                                blockRuleDao?.insertRule(newRule)
+                                rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+                                showAddDialog = false
+                                // Reset
+                                packageName = ""
+                                appLabel = ""
+                                ruleType = "limit"
+                                lockMechanism = "none"
+                                pinCode = ""
+                                emailAddress = ""
+                            }
+                        }
+                    ) {
+                        Text(stringResource(id = R.string.rules_button_create))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddDialog = false }) {
+                        Text(stringResource(id = R.string.rules_button_cancel))
+                    }
+                }
+            )
+        }
+
+        // Security Challenge Dialog (for PIN/Email rules modification)
+        if (showChallengeDialog && activeChallengeRule != null) {
+            val rule = activeChallengeRule!!
+            val promptTextId = if (rule.lockMechanism == "pin") R.string.lock_pin_prompt else R.string.lock_email_prompt
+            val hintTextId = if (rule.lockMechanism == "pin") R.string.rules_pin_hint else R.string.rules_email_hint
+
+            AlertDialog(
+                onDismissRequest = { showChallengeDialog = false },
+                title = { Text(stringResource(id = R.string.rules_mechanism_label)) },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(id = promptTextId))
+                        OutlinedTextField(
+                            value = challengeInput,
+                            onValueChange = { challengeInput = it },
+                            label = { Text(stringResource(id = hintTextId)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (challengeError.isNotEmpty()) {
+                            Text(challengeError, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val isValid = if (rule.lockMechanism == "pin") {
+                                challengeInput == rule.pinCode
+                            } else {
+                                challengeInput.trim().equals(rule.emailAddress.trim(), ignoreCase = true)
+                            }
+
+                            if (isValid) {
+                                scope.launch {
+                                    if (challengeAction == "toggle") {
+                                        blockRuleDao?.updateRule(rule.copy(isEnabled = challengeTargetToggleValue))
+                                    } else if (challengeAction == "delete") {
+                                        blockRuleDao?.deleteRule(rule)
+                                    }
+                                    rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+                                    showChallengeDialog = false
+                                }
+                            } else {
+                                challengeError = context.getString(
+                                    if (rule.lockMechanism == "pin") R.string.lock_error_pin else R.string.lock_error_email
+                                )
+                            }
+                        }
+                    ) {
+                        Text(stringResource(id = R.string.lock_btn_unlock))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showChallengeDialog = false }) {
+                        Text(stringResource(id = R.string.rules_button_cancel))
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun RuleCard(
+    rule: BlockRule,
+    onToggleEnabled: (Boolean) -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = rule.appLabel,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = rule.packageName,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+
+                val ruleDesc = if (rule.ruleType == "limit") {
+                    stringResource(id = R.string.rules_card_limit, rule.limitMinutes)
+                } else {
+                    stringResource(
+                        id = R.string.rules_card_time,
+                        rule.startHour,
+                        rule.startMinute,
+                        rule.endHour,
+                        rule.endMinute
+                    )
+                }
+                Text(
+                    text = ruleDesc,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                val secureDesc = when (rule.lockMechanism) {
+                    "pin" -> stringResource(id = R.string.rules_card_lock_pin)
+                    "email" -> stringResource(id = R.string.rules_card_lock_email)
+                    "time" -> stringResource(id = R.string.rules_card_lock_time, rule.lockStartHour, rule.lockEndHour)
+                    else -> stringResource(id = R.string.rules_card_lock_none)
+                }
+                Text(
+                    text = secureDesc,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(
+                    checked = rule.isEnabled,
+                    onCheckedChange = onToggleEnabled
+                )
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Smazat pravidlo",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}

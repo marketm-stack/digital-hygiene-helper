@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">Digital Hygiene Helper</string>
+    <string name="accessibility_service_label">Digital Hygiene - App Blocker</string>
+    <string name="notification_listener_label">Digital Hygiene - Notification Counter</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Overview</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_suggestions">Suggestions</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Today\'s Overview</string>
+    <string name="dashboard_screen_time">Screen Time</string>
+    <string name="dashboard_screen_time_desc">Total active screen usage time today.</string>
+    <string name="dashboard_notifications">Notifications Received</string>
+    <string name="dashboard_notifications_desc">Total notifications received. Protect your focus!</string>
+    <string name="dashboard_unlocks">Device Unlocks</string>
+    <string name="dashboard_unlocks_desc">Number of times you unlocked your phone today.</string>
+    <string name="dashboard_trend_up">+%1$d%% vs. last week</string>
+    <string name="dashboard_trend_down">-%1$d%% vs. last week</string>
+    <string name="dashboard_weekly_chart_title">Weekly Usage History</string>
+    <string name="dashboard_weekly_chart_desc">Daily screen time over the last 7 days.</string>
+    <string name="minutes_suffix">%1$d min</string>
+    <string name="unlocks_suffix">%1$dx</string>
+
+    <!-- Rules Screen -->
+    <string name="rules_title">Blocking Rules</string>
+    <string name="rules_empty">You have no active rules configured yet.</string>
+    <string name="rules_add_rule">New Rule</string>
+    <string name="rules_app_label">Group or App Name</string>
+    <string name="rules_package_name">Package names (comma-separated)</string>
+    <string name="rules_type_label">Rule Type:</string>
+    <string name="rules_type_limit">App Limit</string>
+    <string name="rules_type_time">Time Schedule</string>
+    <string name="rules_limit_minutes">Limit (minutes)</string>
+    <string name="rules_time_from">From (Hour)</string>
+    <string name="rules_time_to">To (Hour)</string>
+    <string name="rules_mechanism_label">Lock Mechanism:</string>
+    <string name="rules_mech_none">None</string>
+    <string name="rules_mech_time">Time Lock</string>
+    <string name="rules_mech_pin">PIN</string>
+    <string name="rules_mech_email">Email</string>
+    <string name="rules_pin_hint">4-digit security PIN</string>
+    <string name="rules_email_hint">Authorization email address</string>
+    <string name="rules_time_lock_start">Allowed Edit Start (Hour)</string>
+    <string name="rules_time_lock_end">Allowed Edit End (Hour)</string>
+    <string name="rules_button_create">Create</string>
+    <string name="rules_button_cancel">Cancel</string>
+    <string name="rules_card_limit">App Limit: %1$d minutes</string>
+    <string name="rules_card_time">Time Schedule: %1$02d:%2$02d to %3$02d:%4$02d</string>
+    <string name="rules_card_lock_none">Protection: None</string>
+    <string name="rules_card_lock_pin">Protection: PIN Locked</string>
+    <string name="rules_card_lock_email">Protection: Email Locked</string>
+    <string name="rules_card_lock_time">Protection: Time Locked (%1$d:00 to %2$d:00)</string>
+    <string name="rules_time_lock_error">This rule is Time Locked. It can only be modified between %1$d:00 and %2$d:00!</string>
+
+    <!-- Suggestions -->
+    <string name="suggestions_title">Suggested Blocks</string>
+    <string name="suggestions_desc">Our intelligent assistant analyzed your phone activity and suggests the following blocks to reduce notification noise and mindless scrolling.</string>
+    <string name="suggestions_hide">Hide</string>
+    <string name="suggestions_accept">Accept Suggestion</string>
+    <string name="suggestions_success">Rule for %1$s was successfully activated!</string>
+    <string name="suggestions_dismissed">Suggestion dismissed.</string>
+    <string name="suggestion_1_title">Limit noisy Instagram</string>
+    <string name="suggestion_1_desc">It sent you over 15 notifications today. We recommend activating a time lock or quiet mode.</string>
+    <string name="suggestion_2_title">Control endless YouTube feed</string>
+    <string name="suggestion_2_desc">YouTube was opened for more than 40 minutes today. Set a daily limit of 30 minutes.</string>
+    <string name="suggestion_3_title">Digital detox during work</string>
+    <string name="suggestion_3_desc">You spend a lot of time on X (Twitter) during working hours. Block it during the day.</string>
+
+    <!-- Lock Screen Overlay -->
+    <string name="lock_blocked_title">Application is Blocked</string>
+    <string name="lock_blocked_desc">You have exceeded the screen limit for %1$s.</string>
+    <string name="lock_pin_prompt">Enter security PIN code to temporarily unlock:</string>
+    <string name="lock_email_prompt">Enter authorization email address to unlock:</string>
+    <string name="lock_time_lock_prompt">This rule is time locked and cannot be unlocked outside defined hours.</string>
+    <string name="lock_time_lock_active_hours">Allowed unlock window is from %1$d:00 to %2$d:00.</string>
+    <string name="lock_btn_unlock">Unlock</string>
+    <string name="lock_btn_home">Go Home</string>
+    <string name="lock_error_pin">Invalid PIN code!</string>
+    <string name="lock_error_email">The entered email does not match!</string>
+    <string name="lock_error_time_lock_failed">Cannot unlock outside predefined hours!</string>
+    <string name="lock_no_unlock_method">This app has no emergency unlock method configured.</string>
+</resources>
