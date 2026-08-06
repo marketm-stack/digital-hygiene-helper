@@ -27,6 +27,8 @@
     <string name="rules_title">Blocking Rules</string>
     <string name="rules_empty">You have no active rules configured yet.</string>
     <string name="rules_add_rule">New Rule</string>
+    <string name="rules_edit_rule">Edit Rule</string>
+    <string name="rules_edit_icon_desc">Edit rule</string>
     <string name="rules_app_label">Group or App Name</string>
     <string name="rules_package_name">Package names (comma-separated)</string>
     <string name="rules_type_label">Rule Type:</string>
@@ -45,6 +47,7 @@
     <string name="rules_time_lock_start">Allowed Edit Start (Hour)</string>
     <string name="rules_time_lock_end">Allowed Edit End (Hour)</string>
     <string name="rules_button_create">Create</string>
+    <string name="rules_button_save">Save</string>
     <string name="rules_button_cancel">Cancel</string>
     <string name="rules_card_limit">App Limit: %1$d minutes</string>
     <string name="rules_card_time">Time Schedule: %1$02d:%2$02d to %3$02d:%4$02d</string>

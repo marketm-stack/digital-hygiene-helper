@@ -27,6 +27,8 @@
     <string name="rules_title">Blokovací pravidla</string>
     <string name="rules_empty">Zatím nemáte nastavená žádná aktivní pravidla.</string>
     <string name="rules_add_rule">Nové pravidlo</string>
+    <string name="rules_edit_rule">Upravit pravidlo</string>
+    <string name="rules_edit_icon_desc">Upravit pravidlo</string>
     <string name="rules_app_label">Název skupiny nebo aplikace</string>
     <string name="rules_package_name">Názvy balíčků (oddělené čárkou)</string>
     <string name="rules_type_label">Typ pravidla:</string>
@@ -45,6 +47,7 @@
     <string name="rules_time_lock_start">Povolená editace od (Hodina)</string>
     <string name="rules_time_lock_end">Povolená editace do (Hodina)</string>
     <string name="rules_button_create">Vytvořit</string>
+    <string name="rules_button_save">Uložit</string>
     <string name="rules_button_cancel">Zrušit</string>
     <string name="rules_card_limit">Limit aplikace: %1$d minut</string>
     <string name="rules_card_time">Časové rozmezí: %1$02d:%2$02d až %3$02d:%4$02d</string>

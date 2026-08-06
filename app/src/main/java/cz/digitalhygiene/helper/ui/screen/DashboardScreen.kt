@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -130,7 +131,7 @@ fun DashboardCard(
     Card(
         colors = CardDefaults.cardColors(containerColor = color),
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -154,17 +155,16 @@ fun DashboardCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Weekly Trend Indicator
+                // Weekly Trend Indicator (using forest green for good trends, red for bad)
                 val trendText = if (trendPercent >= 0) {
                     stringResource(id = R.string.dashboard_trend_up, trendPercent)
                 } else {
                     stringResource(id = R.string.dashboard_trend_down, -trendPercent)
                 }
                 val trendColor = if (trendPercent <= 0) {
-                    // Decrease is positive for digital hygiene
-                    MaterialTheme.colorScheme.secondary
+                    Color(0xFF3A5A40) // Forest Green for decreased (good) screen time/notifications
                 } else {
-                    MaterialTheme.colorScheme.error
+                    Color(0xFFC62828) // Crimson Red for increased (bad) trends
                 }
 
                 Text(
@@ -191,7 +191,7 @@ fun WeeklyUsageChartCard(
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -205,36 +205,50 @@ fun WeeklyUsageChartCard(
             )
 
             // Bar Chart Plotting
-            val maxMinutes = (history.maxOfOrNull { it.minutes } ?: 100L).coerceAtLeast(60L)
+            val maxMinutes = (history.maxOfOrNull { it.minutes } ?: 100L).coerceAtLeast(1L)
+            val minMinutes = history.minOfOrNull { it.minutes } ?: 0L
+            val maxUsageDay = history.maxByOrNull { it.minutes }
+            val minUsageDay = history.minByOrNull { it.minutes }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
+                    .height(130.dp)
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
                 history.forEach { dayUsage ->
                     val barHeightFraction = (dayUsage.minutes.toFloat() / maxMinutes.toFloat()).coerceIn(0.1f, 1.0f)
+
+                    // Dynamic Bar Highlighting Colors:
+                    // Highest -> Warning Red (#C62828)
+                    // Lowest -> Success Green (#3A5A40)
+                    // Neutral -> Secondary / Accent
+                    val barColor = when {
+                        dayUsage == maxUsageDay -> Color(0xFFC62828)
+                        dayUsage == minUsageDay -> Color(0xFF3A5A40)
+                        else -> MaterialTheme.colorScheme.primary
+                    }
+
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f) // Responsive full X-axis alignment
                     ) {
                         Text(
                             text = "${dayUsage.minutes}",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                            color = barColor
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight(barHeightFraction)
-                                .width(18.dp)
+                                .width(20.dp)
                                 .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(barColor)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(

@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,28 +32,42 @@ fun BlockRulesScreen() {
 
     var rulesList by remember { mutableStateOf(emptyList<BlockRule>()) }
 
-    // Dialog state for adding a rule
+    // Dialog state for ADDING a rule
     var showAddDialog by remember { mutableStateOf(false) }
     var packageName by remember { mutableStateOf("") }
     var appLabel by remember { mutableStateOf("") }
     var ruleType by remember { mutableStateOf("limit") } // "limit" or "time"
     var lockMechanism by remember { mutableStateOf("none") } // "none", "time", "pin", "email"
-
     var limitMinutes by remember { mutableStateOf("30") }
     var startHour by remember { mutableStateOf("23") }
     var startMinute by remember { mutableStateOf("0") }
     var endHour by remember { mutableStateOf("7") }
     var endMinute by remember { mutableStateOf("0") }
-
-    // Lock details
     var pinCode by remember { mutableStateOf("") }
     var emailAddress by remember { mutableStateOf("") }
     var lockStartHour by remember { mutableStateOf("12") }
     var lockEndHour by remember { mutableStateOf("14") }
 
+    // Dialog state for EDITING a rule
+    var showEditDialog by remember { mutableStateOf(false) }
+    var editingRule by remember { mutableStateOf<BlockRule?>(null) }
+    var editPackageName by remember { mutableStateOf("") }
+    var editAppLabel by remember { mutableStateOf("") }
+    var editRuleType by remember { mutableStateOf("limit") }
+    var editLockMechanism by remember { mutableStateOf("none") }
+    var editLimitMinutes by remember { mutableStateOf("30") }
+    var editStartHour by remember { mutableStateOf("23") }
+    var editStartMinute by remember { mutableStateOf("0") }
+    var editEndHour by remember { mutableStateOf("7") }
+    var editEndMinute by remember { mutableStateOf("0") }
+    var editPinCode by remember { mutableStateOf("") }
+    var editEmailAddress by remember { mutableStateOf("") }
+    var editLockStartHour by remember { mutableStateOf("12") }
+    var editLockEndHour by remember { mutableStateOf("14") }
+
     // Challenges state (for editing/deleting protected rules)
     var activeChallengeRule by remember { mutableStateOf<BlockRule?>(null) }
-    var challengeAction by remember { mutableStateOf("") } // "toggle" or "delete"
+    var challengeAction by remember { mutableStateOf("") } // "toggle", "delete", "edit"
     var challengeTargetToggleValue by remember { mutableStateOf(false) }
 
     var showChallengeDialog by remember { mutableStateOf(false) }
@@ -60,7 +75,7 @@ fun BlockRulesScreen() {
     var challengeError by remember { mutableStateOf("") }
 
     // Read rules
-    LaunchedEffect(key1 = showAddDialog) {
+    LaunchedEffect(key1 = showAddDialog, key2 = showEditDialog) {
         if (blockRuleDao != null) {
             rulesList = blockRuleDao.getAllRules()
         }
@@ -110,7 +125,26 @@ fun BlockRulesScreen() {
         return false
     }
 
-    // Handles the requested modification or triggers security challenge dialogs
+    // Opens the editing fields prefilled with values
+    fun launchEditDialog(rule: BlockRule) {
+        editingRule = rule
+        editPackageName = rule.packageName
+        editAppLabel = rule.appLabel
+        editRuleType = rule.ruleType
+        editLockMechanism = rule.lockMechanism
+        editLimitMinutes = rule.limitMinutes.toString()
+        editStartHour = rule.startHour.toString()
+        editStartMinute = rule.startMinute.toString()
+        editEndHour = rule.endHour.toString()
+        editEndMinute = rule.endMinute.toString()
+        editPinCode = rule.pinCode
+        editEmailAddress = rule.emailAddress
+        editLockStartHour = rule.lockStartHour.toString()
+        editLockEndHour = rule.lockEndHour.toString()
+        showEditDialog = true
+    }
+
+    // Handles requested modifications (Edit/Delete/Toggle) checking challenges first
     fun attemptModifyRule(rule: BlockRule, action: String, targetToggleValue: Boolean = false) {
         if (checkTimeLockRestricted(rule)) {
             return
@@ -124,14 +158,18 @@ fun BlockRulesScreen() {
             challengeError = ""
             showChallengeDialog = true
         } else {
-            // No lock protection - proceed immediately
-            scope.launch {
-                if (action == "toggle") {
-                    blockRuleDao?.updateRule(rule.copy(isEnabled = targetToggleValue))
-                } else if (action == "delete") {
-                    blockRuleDao?.deleteRule(rule)
+            // No security protection - run action directly
+            if (action == "edit") {
+                launchEditDialog(rule)
+            } else {
+                scope.launch {
+                    if (action == "toggle") {
+                        blockRuleDao?.updateRule(rule.copy(isEnabled = targetToggleValue))
+                    } else if (action == "delete") {
+                        blockRuleDao?.deleteRule(rule)
+                    }
+                    rulesList = blockRuleDao?.getAllRules() ?: emptyList()
                 }
-                rulesList = blockRuleDao?.getAllRules() ?: emptyList()
             }
         }
     }
@@ -185,6 +223,9 @@ fun BlockRulesScreen() {
                             },
                             onDelete = {
                                 attemptModifyRule(rule, "delete")
+                            },
+                            onEdit = {
+                                attemptModifyRule(rule, "edit")
                             }
                         )
                     }
@@ -274,7 +315,7 @@ fun BlockRulesScreen() {
                                 }
                                 Button(
                                     onClick = { lockMechanism = mech },
-                                    contentPadding = PaddingValues(horizontal = 8.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (lockMechanism == mech) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
                                     ),
@@ -360,6 +401,174 @@ fun BlockRulesScreen() {
             )
         }
 
+        // Edit Rule Dialog
+        if (showEditDialog && editingRule != null) {
+            AlertDialog(
+                onDismissRequest = { showEditDialog = false },
+                title = { Text(stringResource(id = R.string.rules_edit_rule)) },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = editAppLabel,
+                            onValueChange = { editAppLabel = it },
+                            label = { Text(stringResource(id = R.string.rules_app_label)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = editPackageName,
+                            onValueChange = { editPackageName = it },
+                            label = { Text(stringResource(id = R.string.rules_package_name)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Text(stringResource(id = R.string.rules_type_label), fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { editRuleType = "limit" },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (editRuleType == "limit") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            ) {
+                                Text(stringResource(id = R.string.rules_type_limit))
+                            }
+                            Button(
+                                onClick = { editRuleType = "time" },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (editRuleType == "time") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            ) {
+                                Text(stringResource(id = R.string.rules_type_time))
+                            }
+                        }
+
+                        if (editRuleType == "limit") {
+                            OutlinedTextField(
+                                value = editLimitMinutes,
+                                onValueChange = { editLimitMinutes = it },
+                                label = { Text(stringResource(id = R.string.rules_limit_minutes)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = editStartHour,
+                                    onValueChange = { editStartHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_from)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = editEndHour,
+                                    onValueChange = { editEndHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_to)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        Text(stringResource(id = R.string.rules_mechanism_label), fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            val mechanisms = listOf("none", "time", "pin", "email")
+                            mechanisms.forEach { mech ->
+                                val labelId = when (mech) {
+                                    "none" -> R.string.rules_mech_none
+                                    "time" -> R.string.rules_mech_time
+                                    "pin" -> R.string.rules_mech_pin
+                                    else -> R.string.rules_mech_email
+                                }
+                                Button(
+                                    onClick = { editLockMechanism = mech },
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (editLockMechanism == mech) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(stringResource(id = labelId), fontSize = 11.sp)
+                                }
+                            }
+                        }
+
+                        if (editLockMechanism == "pin") {
+                            OutlinedTextField(
+                                value = editPinCode,
+                                onValueChange = { editPinCode = it },
+                                label = { Text(stringResource(id = R.string.rules_pin_hint)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else if (editLockMechanism == "email") {
+                            OutlinedTextField(
+                                value = editEmailAddress,
+                                onValueChange = { editEmailAddress = it },
+                                label = { Text(stringResource(id = R.string.rules_email_hint)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else if (editLockMechanism == "time") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = editLockStartHour,
+                                    onValueChange = { editLockStartHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_lock_start)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = editLockEndHour,
+                                    onValueChange = { editLockEndHour = it },
+                                    label = { Text(stringResource(id = R.string.rules_time_lock_end)) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val current = editingRule
+                                if (current != null) {
+                                    val updatedRule = current.copy(
+                                        packageName = editPackageName.trim().ifEmpty { current.packageName },
+                                        appLabel = editAppLabel.trim().ifEmpty { current.appLabel },
+                                        ruleType = editRuleType,
+                                        startHour = editStartHour.toIntOrNull() ?: current.startHour,
+                                        startMinute = editStartMinute.toIntOrNull() ?: current.startMinute,
+                                        endHour = editEndHour.toIntOrNull() ?: current.endHour,
+                                        endMinute = editEndMinute.toIntOrNull() ?: current.endMinute,
+                                        limitMinutes = editLimitMinutes.toIntOrNull() ?: current.limitMinutes,
+                                        lockMechanism = editLockMechanism,
+                                        pinCode = editPinCode,
+                                        emailAddress = editEmailAddress,
+                                        lockStartHour = editLockStartHour.toIntOrNull() ?: current.lockStartHour,
+                                        lockEndHour = editLockEndHour.toIntOrNull() ?: current.lockEndHour
+                                    )
+                                    blockRuleDao?.updateRule(updatedRule)
+                                    rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+                                }
+                                showEditDialog = false
+                                editingRule = null
+                            }
+                        }
+                    ) {
+                        Text(stringResource(id = R.string.rules_button_save))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showEditDialog = false
+                        editingRule = null
+                    }) {
+                        Text(stringResource(id = R.string.rules_button_cancel))
+                    }
+                }
+            )
+        }
+
         // Security Challenge Dialog (for PIN/Email rules modification)
         if (showChallengeDialog && activeChallengeRule != null) {
             val rule = activeChallengeRule!!
@@ -396,14 +605,19 @@ fun BlockRulesScreen() {
                             }
 
                             if (isValid) {
-                                scope.launch {
-                                    if (challengeAction == "toggle") {
-                                        blockRuleDao?.updateRule(rule.copy(isEnabled = challengeTargetToggleValue))
-                                    } else if (challengeAction == "delete") {
-                                        blockRuleDao?.deleteRule(rule)
-                                    }
-                                    rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+                                if (challengeAction == "edit") {
                                     showChallengeDialog = false
+                                    launchEditDialog(rule)
+                                } else {
+                                    scope.launch {
+                                        if (challengeAction == "toggle") {
+                                            blockRuleDao?.updateRule(rule.copy(isEnabled = challengeTargetToggleValue))
+                                        } else if (challengeAction == "delete") {
+                                            blockRuleDao?.deleteRule(rule)
+                                        }
+                                        rulesList = blockRuleDao?.getAllRules() ?: emptyList()
+                                        showChallengeDialog = false
+                                    }
                                 }
                             } else {
                                 challengeError = context.getString(
@@ -429,11 +643,12 @@ fun BlockRulesScreen() {
 fun RuleCard(
     rule: BlockRule,
     onToggleEnabled: (Boolean) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
@@ -494,6 +709,15 @@ fun RuleCard(
                     checked = rule.isEnabled,
                     onCheckedChange = onToggleEnabled
                 )
+
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = stringResource(id = R.string.rules_edit_icon_desc),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 IconButton(onClick = onDelete) {
                     Icon(
                         imageVector = Icons.Default.Delete,
